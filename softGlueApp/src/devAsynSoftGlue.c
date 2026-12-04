@@ -80,25 +80,25 @@ static asynStatus writeIt(asynUser *pasynUser, epicsUInt32 value, epicsUInt32 ma
 static long processCommon(dbCommon *precord);
 static void finish(dbCommon *precord);
 
-static long initSoWrite(stringoutRecord *pso);
+static long initSoWrite(struct dbCommon *precord);
 static void callbackSoWrite(asynUser *pasynUser);
 static long init(int after);
 static long checkSignal(stringoutRecord *pso);
 static long initShowDevSup(int after);
 static void doShow(int val, int portInfoNum, stringoutRecord *pso);
-static long initBo(boRecord *precord);
-static long processBo(boRecord *precord);
-static long initLo(longoutRecord *plo);
-static long processLo(longoutRecord *plo);
+static long initBo(struct dbCommon *precord);
+static long processBo(struct dbCommon *precord);
+static long initLo(struct dbCommon *precord);
+static long processLo(struct dbCommon *precord);
 
 
 typedef struct commonDset {
 	long		number;
-	DEVSUPFUN	dev_report;
-	DEVSUPFUN	init;
-	DEVSUPFUN	init_record;
-	DEVSUPFUN	get_ioint_info;
-	DEVSUPFUN	process;
+	long		(*dev_report)(int);
+	long		(*init)(int);
+	long		(*init_record)(struct dbCommon *);
+	long		(*get_ioint_info)(int, struct dbCommon *, IOSCANPVT *);
+	long		(*process)(struct dbCommon *);
 } commonDset;
 
 commonDset asynSoftGlue = {5,report,init,initSoWrite, 0, processCommon};
@@ -707,8 +707,9 @@ static void finish(dbCommon *pr)
 
 
 
-static long initSoWrite(stringoutRecord *pso)
+static long initSoWrite(struct dbCommon *precord)
 {
+	stringoutRecord *pso = (stringoutRecord *)precord;
 	asynStatus	status;
 
 	if (devAsynSoftGlueDebug > 1) {
@@ -890,7 +891,8 @@ static long initShowDevSup(int after) {
  * putting pointers to both records on a work list.  initShowDevSup() will
  * process the list after all records have been initialized.
  */
-static long initBo(boRecord *pbo) {
+static long initBo(struct dbCommon *precord) {
+	boRecord *pbo = (boRecord *)precord;
 	char	*c;
 	DBADDR	dbaddr;
 	DBADDR	*paddr = &dbaddr;
@@ -924,7 +926,8 @@ static long initBo(boRecord *pbo) {
 	return(0);
 }
 
-static long processBo(boRecord *pbo) {
+static long processBo(struct dbCommon *precord) {
+	boRecord *pbo = (boRecord *)precord;
 	char *c;
 	boDevPvt *pBoDevPvt;
 
@@ -953,7 +956,8 @@ static long processBo(boRecord *pbo) {
 commonDset softGlueSigNum = {5,0,0,initLo,0,processLo};
 epicsExportAddress(dset, softGlueSigNum);
 
-static long initLo(longoutRecord *plo) {
+static long initLo(struct dbCommon *precord) {
+	longoutRecord *plo = (longoutRecord *)precord;
 	long i;
 	char *c;
 
@@ -977,7 +981,8 @@ static long initLo(longoutRecord *plo) {
 	return(0);
 }
 
-static long processLo(longoutRecord *plo) {
+static long processLo(struct dbCommon *precord) {
+	longoutRecord *plo = (longoutRecord *)precord;
 	long i;
 	if (devAsynSoftGlueDebug > 1) printf("processLo:entry\n");
 	i = (long)plo->dpvt;

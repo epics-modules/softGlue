@@ -13,6 +13,10 @@ nav_order: 2
 - TOC
 {:toc}
 
+## Release 2-9 (unreleased)
+
+- **Build fix** -- Fixed C23 build issues.
+
 ## Release 2-8-4
 
 - **Updated autoconversion** -- Updated autoconversion of bob and edl files.
