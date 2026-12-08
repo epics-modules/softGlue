@@ -13,9 +13,10 @@ nav_order: 2
 - TOC
 {:toc}
 
-## Release 2-9 (unreleased)
+## Release 2-8-5
 
 - **Build fix** -- Fixed C23 build issues.
+- **Automated Build Dependencies** -- Implemented cfg file for downstream Makefiles
 
 ## Release 2-8-4
 
